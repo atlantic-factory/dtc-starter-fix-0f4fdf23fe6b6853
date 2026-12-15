@@ -60,6 +60,15 @@ const Payment = ({
   const paymentReady =
     (activeSession && (cart?.shipping_methods?.length ?? 0) !== 0) || paidByGiftcard
 
+  // A cart change (e.g. removing a promotion) can drop the payment session, so
+  // let shoppers reopen the payment step once the earlier steps are complete.
+  const canEditPayment =
+    paymentReady ||
+    (!!cart?.shipping_address &&
+      !!cart?.billing_address &&
+      !!cart?.email &&
+      (cart?.shipping_methods?.length ?? 0) !== 0)
+
   const createQueryString = useCallback(
     (name: string, value: string) => {
       const params = new URLSearchParams(searchParams)
@@ -119,14 +128,14 @@ const Payment = ({
             "flex flex-row text-3xl-regular gap-x-2 items-baseline",
             {
               "opacity-50 pointer-events-none select-none":
-                !isOpen && !paymentReady,
+                !isOpen && !canEditPayment,
             }
           )}
         >
           Payment
           {!isOpen && paymentReady && <CheckCircleSolid />}
         </Heading>
-        {!isOpen && paymentReady && (
+        {!isOpen && canEditPayment && (
           <Text>
             <button
               onClick={handleEdit}
