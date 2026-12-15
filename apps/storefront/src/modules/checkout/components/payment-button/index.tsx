@@ -5,7 +5,12 @@ import { placeOrder } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import { useParams } from "next/navigation"
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation"
 import React, { useState } from "react"
 import ErrorMessage from "../error-message"
 import { getPaymentErrorMessage } from "@lib/util/payment-error"
@@ -51,8 +56,33 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
       )
     default:
-      return <Button disabled>Select a payment method</Button>
+      return <SelectPaymentMethodButton notReady={notReady} />
   }
+}
+
+const SelectPaymentMethodButton = ({ notReady }: { notReady: boolean }) => {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const handleSelect = () => {
+    const params = new URLSearchParams(searchParams)
+    params.set("step", "payment")
+
+    router.push(pathname + "?" + params.toString(), {
+      scroll: false,
+    })
+  }
+
+  return (
+    <Button
+      disabled={notReady}
+      onClick={handleSelect}
+      data-testid="select-payment-method-button"
+    >
+      Select a payment method
+    </Button>
+  )
 }
 
 const StripePaymentButton = ({
